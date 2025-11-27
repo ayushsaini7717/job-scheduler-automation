@@ -1,0 +1,40 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id        String     @id @default(cuid())
+  taskName  String
+  payload   Json
+  priority  String     @default("Medium")
+  status    String     @default("pending")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  logs      WebhookLog[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model WebhookLog {
+  id        String     @id @default(cuid())
+  jobId     String
+  job       Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  url       String
+  payload   Json
+  statusCode Int
+  response  String?
+  createdAt DateTime   @default(now())
+
+  @@index([jobId])
+  @@index([createdAt])
+}
